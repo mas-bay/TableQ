@@ -157,6 +157,7 @@ function AdminContent() {
               <tr>
                 <th className="px-6 py-4 font-medium">Queue #</th>
                 <th className="px-6 py-4 font-medium">Name</th>
+                <th className="px-6 py-4 font-medium">Phone</th>
                 <th className="px-6 py-4 font-medium">Party Size</th>
                 <th className="px-6 py-4 font-medium">Table Type</th>
                 <th className="px-6 py-4 font-medium">Waiting Since</th>
@@ -166,7 +167,7 @@ function AdminContent() {
             <tbody>
               {queues.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
                     No one is currently waiting.
                   </td>
                 </tr>
@@ -182,6 +183,9 @@ function AdminContent() {
                       </td>
                       <td className="px-6 py-4 font-medium text-foreground">
                         {q.customerName || <span className="text-muted-foreground italic">Walk-in</span>}
+                      </td>
+                      <td className="px-6 py-4 text-muted-foreground">
+                        {q.phoneNumber || <span className="italic">—</span>}
                       </td>
                       <td className="px-6 py-4">
                         <Badge variant="outline">{q.partySize} pax</Badge>

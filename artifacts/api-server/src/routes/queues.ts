@@ -110,6 +110,7 @@ router.post("/queues", async (req, res): Promise<void> => {
       tableTypeId: body.data.tableTypeId,
       queueNumber: nextNumber,
       customerName: body.data.customerName ?? null,
+      phoneNumber: body.data.phoneNumber ?? null,
       partySize: body.data.partySize,
       status: "waiting",
     })

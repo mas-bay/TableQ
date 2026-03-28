@@ -13,6 +13,8 @@ export interface QueueEntry {
   queueNumber: number;
   /** @nullable */
   customerName: string | null;
+  /** @nullable */
+  phoneNumber: string | null;
   partySize: number;
   status: QueueEntryStatus;
   /** @nullable */

@@ -64,6 +64,7 @@ export const ListQueuesResponseItem = zod.object({
   tableTypeId: zod.number(),
   queueNumber: zod.number(),
   customerName: zod.string().nullable(),
+  phoneNumber: zod.string().nullable(),
   partySize: zod.number(),
   status: zod.enum(["waiting", "called", "seated", "skipped", "removed"]),
   calledAt: zod.coerce.date().nullable(),
@@ -77,6 +78,7 @@ export const ListQueuesResponse = zod.array(ListQueuesResponseItem);
 export const JoinQueueBody = zod.object({
   tableTypeId: zod.number(),
   customerName: zod.string().optional(),
+  phoneNumber: zod.string().optional(),
   partySize: zod.number(),
 });
 
@@ -92,6 +94,7 @@ export const CallQueueResponse = zod.object({
   tableTypeId: zod.number(),
   queueNumber: zod.number(),
   customerName: zod.string().nullable(),
+  phoneNumber: zod.string().nullable(),
   partySize: zod.number(),
   status: zod.enum(["waiting", "called", "seated", "skipped", "removed"]),
   calledAt: zod.coerce.date().nullable(),
@@ -110,6 +113,7 @@ export const SkipQueueResponse = zod.object({
   tableTypeId: zod.number(),
   queueNumber: zod.number(),
   customerName: zod.string().nullable(),
+  phoneNumber: zod.string().nullable(),
   partySize: zod.number(),
   status: zod.enum(["waiting", "called", "seated", "skipped", "removed"]),
   calledAt: zod.coerce.date().nullable(),
@@ -128,6 +132,7 @@ export const RemoveQueueResponse = zod.object({
   tableTypeId: zod.number(),
   queueNumber: zod.number(),
   customerName: zod.string().nullable(),
+  phoneNumber: zod.string().nullable(),
   partySize: zod.number(),
   status: zod.enum(["waiting", "called", "seated", "skipped", "removed"]),
   calledAt: zod.coerce.date().nullable(),
@@ -146,6 +151,7 @@ export const CallNextQueueResponse = zod.object({
   tableTypeId: zod.number(),
   queueNumber: zod.number(),
   customerName: zod.string().nullable(),
+  phoneNumber: zod.string().nullable(),
   partySize: zod.number(),
   status: zod.enum(["waiting", "called", "seated", "skipped", "removed"]),
   calledAt: zod.coerce.date().nullable(),

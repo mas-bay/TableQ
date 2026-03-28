@@ -9,5 +9,6 @@
 export interface JoinQueueBody {
   tableTypeId: number;
   customerName?: string;
+  phoneNumber?: string;
   partySize: number;
 }

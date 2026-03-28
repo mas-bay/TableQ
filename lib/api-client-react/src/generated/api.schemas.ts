@@ -46,6 +46,8 @@ export interface QueueEntry {
   queueNumber: number;
   /** @nullable */
   customerName: string | null;
+  /** @nullable */
+  phoneNumber: string | null;
   partySize: number;
   status: QueueEntryStatus;
   /** @nullable */
@@ -56,6 +58,7 @@ export interface QueueEntry {
 export interface JoinQueueBody {
   tableTypeId: number;
   customerName?: string;
+  phoneNumber?: string;
   partySize: number;
 }
 
