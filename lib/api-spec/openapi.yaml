@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Restaurant Queue Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tableTypes
+    description: Table type operations
+  - name: queues
+    description: Queue operations
+  - name: sse
+    description: Server-sent events
 paths:
   /healthz:
     get:
@@ -24,6 +29,217 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /table-types:
+    get:
+      operationId: listTableTypes
+      tags: [tableTypes]
+      summary: List all table types
+      responses:
+        "200":
+          description: List of table types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TableType"
+
+  /table-types/{id}:
+    patch:
+      operationId: updateTableType
+      tags: [tableTypes]
+      summary: Update a table type (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTableTypeBody"
+      responses:
+        "200":
+          description: Updated table type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableType"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /queues:
+    get:
+      operationId: listQueues
+      tags: [queues]
+      summary: List all queue entries
+      parameters:
+        - name: tableTypeId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of queue entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QueueEntry"
+    post:
+      operationId: joinQueue
+      tags: [queues]
+      summary: Join the queue for a table type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinQueueBody"
+      responses:
+        "201":
+          description: Queue entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /queues/{id}/call:
+    post:
+      operationId: callQueue
+      tags: [queues]
+      summary: Call the next queue number (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Queue entry called
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /queues/{id}/skip:
+    post:
+      operationId: skipQueue
+      tags: [queues]
+      summary: Skip a queue entry (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Queue entry skipped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /queues/{id}/remove:
+    post:
+      operationId: removeQueue
+      tags: [queues]
+      summary: Remove a queue entry (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Queue entry removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /queues/next/{tableTypeId}:
+    post:
+      operationId: callNextQueue
+      tags: [queues]
+      summary: Call the next waiting queue for a table type (admin)
+      parameters:
+        - name: tableTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Next queue entry called
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueEntry"
+        "404":
+          description: No waiting queue found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /queues/summary:
+    get:
+      operationId: getQueueSummary
+      tags: [queues]
+      summary: Get queue summary per table type
+      responses:
+        "200":
+          description: Queue summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QueueSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +250,120 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    TableType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        capacity:
+          type: integer
+        avgServiceMinutes:
+          type: integer
+        isAvailable:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - capacity
+        - avgServiceMinutes
+        - isAvailable
+        - createdAt
+
+    UpdateTableTypeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        capacity:
+          type: integer
+        avgServiceMinutes:
+          type: integer
+        isAvailable:
+          type: boolean
+
+    QueueEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        tableTypeId:
+          type: integer
+        queueNumber:
+          type: integer
+        customerName:
+          type: ["string", "null"]
+        partySize:
+          type: integer
+        status:
+          type: string
+          enum: [waiting, called, seated, skipped, removed]
+        calledAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tableTypeId
+        - queueNumber
+        - customerName
+        - partySize
+        - status
+        - calledAt
+        - createdAt
+
+    JoinQueueBody:
+      type: object
+      properties:
+        tableTypeId:
+          type: integer
+        customerName:
+          type: string
+        partySize:
+          type: integer
+      required:
+        - tableTypeId
+        - partySize
+
+    QueueSummary:
+      type: object
+      properties:
+        tableTypeId:
+          type: integer
+        tableTypeName:
+          type: string
+        capacity:
+          type: integer
+        isAvailable:
+          type: boolean
+        waitingCount:
+          type: integer
+        estimatedWaitMinutes:
+          type: integer
+        avgServiceMinutes:
+          type: integer
+        currentlyCalledNumber:
+          type: ["integer", "null"]
+      required:
+        - tableTypeId
+        - tableTypeName
+        - capacity
+        - isAvailable
+        - waitingCount
+        - estimatedWaitMinutes
+        - avgServiceMinutes
+        - currentlyCalledNumber
